@@ -6,7 +6,7 @@
  * und zeitlich begrenzte manuelle Temperatur (pausiert den Plan bis zum Ende).
  */
 
-const CARD_VERSION = "0.15.0";
+const CARD_VERSION = "0.15.1";
 
 // Kartensymbol (Flamme + Wochenbalken auf einer kleinen Karte), abschaltbar mit show_icon: false
 const bars = (y, segs) =>
@@ -549,7 +549,9 @@ class HeizplanCard extends HTMLElement {
       this._room
         ? activePlan
           ? `<span class="pinfo">Plan aktiv: ${activePlan.label}</span>`
-          : `<span class="pinfo off">Kein Plan aktiv (Heizung aus / außerhalb Heizperiode)</span>`
+          : `<span class="pinfo off">Kein Plan aktiv (Heizung aus / außerhalb Heizperiode)${
+              this._room.switched_off ? " · Thermostat vom Heizplan ausgeschaltet" : ""
+            }</span>`
         : "";
     const legend = this._modes
       .map((m) => `<span class="lg"><i style="background:${m.color}"></i>${m.label}</span>`)
