@@ -382,12 +382,16 @@ class HeizplanCard extends HTMLElement {
     const keys = [`${m.preset}_temp`, `preset_${m.preset}`];
     const dev = hass?.entities?.[c.entity]?.device_id;
     if (dev) {
-      const hit = Object.values(hass.entities).find(
+      const hits = Object.values(hass.entities).filter(
         (e) =>
           e.device_id === dev &&
           e.entity_id.startsWith("number.") &&
           (keys.includes(e.translation_key) || e.entity_id.endsWith(suffix))
       );
+      // Nach Neuanlage des Thermostats bleiben alte Entitäten „nicht verfügbar“ am Gerät hängen:
+      // die mit gültigem Wert nehmen
+      const ok = (e) => !isNaN(parseFloat(hass.states?.[e.entity_id]?.state));
+      const hit = hits.find(ok) || hits.find((e) => hass.states?.[e.entity_id]);
       if (hit) return hit.entity_id;
     }
     const guess = `number.${c.entity.replace(/^climate\./, "")}${suffix}`;
