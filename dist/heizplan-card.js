@@ -6,7 +6,7 @@
  * und zeitlich begrenzte manuelle Temperatur (pausiert den Plan bis zum Ende).
  */
 
-const CARD_VERSION = "0.15.1";
+const CARD_VERSION = "0.15.2";
 
 // Kartensymbol (Flamme + Wochenbalken auf einer kleinen Karte), abschaltbar mit show_icon: false
 const bars = (y, segs) =>
@@ -523,6 +523,10 @@ class HeizplanCard extends HTMLElement {
           ? { key: "manual", label: "Manuell", color: "#E0569B" }
           : null;
 
+    // Weicht das Thermostat vom Plan ab (z. B. Fenster offen, von Hand umgestellt)?
+    const planState = this._room?.sensor ? hass?.states?.[this._room.sensor]?.state : null;
+    const planMode = ["comfort", "eco", "frost"].includes(planState) ? this._mode(planState) : null;
+    const differs = !!(planMode && presetMode && presetMode.key !== "manual" && presetMode.key !== planMode.key);
     const todayKey = this._keyFor(now);
     const compact = !!this._config.compact;
     const collapsed = compact && !this._expanded;
@@ -604,9 +608,10 @@ class HeizplanCard extends HTMLElement {
             <div class="title">${this._name()}</div>
             <div class="sub">
               ${presetMode ? `<span class="chip" style="--c:${presetMode.color}">${presetMode.label}</span>` : ""}
-              ${soll != null ? `<span>Soll ${Number(soll).toFixed(1)} °C</span>` : ""}
+              ${soll != null ? `<span>${differs ? "Thermostat-Soll" : "Soll"} ${Number(soll).toFixed(1)} °C</span>` : ""}
               ${valve != null && !isNaN(valve) ? `<span><ha-icon icon="mdi:valve"></ha-icon>${valve} %</span>` : ""}
               ${planInfo}
+              ${differs ? `<span class="warn">Plan sagt ${planMode.label}, Thermostat steht auf ${presetMode.label}</span>` : ""}
               ${win ? `<span class="warn"><ha-icon icon="mdi:window-open-variant"></ha-icon>Fenster offen</span>` : ""}
             </div>
           </div>
